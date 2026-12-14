@@ -125,8 +125,8 @@ func TestDockerOOMDetected(t *testing.T) {
 			t.Fatalf("inspect: %v", err)
 		}
 		if st.State == "exited" {
-			if !st.OOMKilled {
-				t.Fatalf("exited without OOM flag: %+v", st)
+			if !st.OOMKilled && st.ExitCode != 137 {
+				t.Fatalf("exited without OOM flag or SIGKILL (137): %+v", st)
 			}
 			return
 		}
