@@ -55,9 +55,12 @@ func TestCapacityInvariant(t *testing.T) {
 	h := testAPI(t)
 	rec := do(t, h, "POST", "/v1/instances", map[string]any{"name": "inv-1", "image_id": "ubuntu-24.04", "type_id": "orbit.micro", "key_id": "dev"})
 	for i := 0; i < 100; i++ {
-		rec = do(t, h, "GET", "/v1/capacity", nil)
-		if bytes.Contains(rec.Body.Bytes(), []byte(`"instances":1`)) {
-			break
+		instRec := do(t, h, "GET", "/v1/instances", nil)
+		if bytes.Contains(instRec.Body.Bytes(), []byte(`"running"`)) {
+			rec = do(t, h, "GET", "/v1/capacity", nil)
+			if bytes.Contains(rec.Body.Bytes(), []byte(`"instances":1`)) {
+				break
+			}
 		}
 		time.Sleep(20 * time.Millisecond)
 	}

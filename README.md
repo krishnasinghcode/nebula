@@ -58,6 +58,21 @@ Orbit is a **local development and learning tool**, not a production cloud:
 
 ## Quickstart
 
+### Unified Nebula Control Plane (`nebula`)
+
+Start all services with one command (Orbit active on `:7420`, lazy Vault on `:9000`, Dashboard on `:3000`, single token in `~/.nebula/token`):
+
+```sh
+go run ./nebula/cmd/nebula up       # starts Orbit + lazy Vault + Dashboard
+go run ./nebula/cmd/nebula status   # check active/sleeping services
+go run ./nebula/cmd/nebula down     # stop all running services
+go run ./nebula/cmd/nebula clean    # remove all containers, volumes, networks, and ~/.nebula
+```
+
+Useful flags for `nebula up`: `-f` / `--no-frontend` (skip Dashboard), `--no-orbit` (skip Orbit/Docker), `--no-vault` (skip Vault).
+
+### Orbit (standalone)
+
 **Full end-to-end walkthrough (backend, dashboard, token, keys, create, SSH, terminate):**
 [docs/guides/orbit-usage.md](docs/guides/orbit-usage.md)
 
@@ -75,8 +90,24 @@ Prerequisites: Docker running, Go 1.27. Build: `cd orbit && go build ./cmd/orbit
 ./orbit instance terminate web-1
 ```
 
-Want the web dashboard instead of the CLI? See [docs/development.md](docs/development.md)
-(§ Dashboard) — `orbit/dashboard`, Vite + React + TypeScript.
+Want the web dashboard instead of the CLI? `nebula up` serves it at `http://127.0.0.1:3000`, or run `cd dashboard && npm run dev`.
+
+## Nebula Vault — object storage service
+
+**Full walkthrough:** [docs/guides/vault-usage.md](docs/guides/vault-usage.md)
+
+**Vault** is Nebula's S3-inspired object storage service. Create isolated buckets and store, retrieve, list, and delete objects locally using SQLite metadata and an atomic, content-addressed blob engine.
+
+```sh
+cd vault && go build ./cmd/vault
+./vault serve                                  # API on 127.0.0.1:9000 (token in ~/.vault/token)
+./vault bucket create media                    # create a bucket
+./vault object put media docs/hi.txt ./hi.txt  # upload an object
+./vault object list media --delimiter /        # list objects/prefixes
+./vault object get media docs/hi.txt ./out.txt # download an object
+./vault object delete media docs/hi.txt        # delete an object
+./vault bucket delete media                    # delete empty bucket
+```
 
 ## Documentation Index
 
@@ -84,6 +115,7 @@ Want the web dashboard instead of the CLI? See [docs/development.md](docs/develo
 |---|---|
 | **Getting started** | |
 | [docs/guides/orbit-usage.md](docs/guides/orbit-usage.md) | End-user walkthrough: run Orbit end-to-end, use the dashboard, SSH into instances |
+| [docs/guides/vault-usage.md](docs/guides/vault-usage.md) | End-user walkthrough: run Vault, manage buckets and objects via CLI and dashboard |
 | [docs/development.md](docs/development.md) | Prerequisites, build, test commands, dashboard dev setup — for contributors |
 | **Project** | |
 | [docs/project.md](docs/project.md) | Authoritative scope: vision, goals, non-goals (what Nebula will/won't be) |

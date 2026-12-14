@@ -57,6 +57,8 @@ Sequence details, protocols, and state stores are undecided.
 
 ## Service-Level Architecture
 
+- **Control Plane / Unified CLI (`nebula`):** [ADR-0002](../decisions/0002-unified-nebula-cli.md) · [lifecycle-and-cli.md](../features/platform/lifecycle-and-cli.md)
 - **Orbit (compute service):** [orbit.md](orbit.md)
+- **Vault (object storage service):** [vault.md](vault.md)
 
 New services get their own architecture document under `docs/architecture/` only when work on them begins.

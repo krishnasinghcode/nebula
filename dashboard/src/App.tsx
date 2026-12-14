@@ -7,6 +7,7 @@ import { InstanceDetail } from "./components/InstanceDetail";
 import { InstanceTable } from "./components/InstanceTable";
 import { KeysPanel } from "./components/KeysPanel";
 import { Toasts } from "./components/Toast";
+import { VaultPanel } from "./components/VaultPanel";
 
 function ThemeToggle() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? "light");
@@ -83,6 +84,7 @@ function Dashboard() {
   const { data: types } = usePoll(api.listTypes, 60000);
   const { data: keys } = usePoll(api.listKeys, 5000);
   const [selected, setSelected] = useState<string | null>(null);
+  const [service, setService] = useState<"orbit" | "vault">("orbit");
 
   const list = instances ?? [];
   const current = selected ? list.find((i) => i.id === selected) : undefined;
@@ -100,11 +102,39 @@ function Dashboard() {
       {/* Product shell: full-width console bar */}
       <header className="sticky top-0 z-40 border-b border-line bg-panel">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-2.5">
-          <h1 className="text-sm font-semibold uppercase tracking-widest">
-            Nebula <span className="text-brand">Orbit</span>
-          </h1>
+          <div className="flex items-center gap-4">
+            <h1 className="text-sm font-semibold uppercase tracking-widest">
+              Nebula <span className="text-brand">{service === "orbit" ? "Orbit" : "Vault"}</span>
+            </h1>
+            <nav className="flex items-center gap-1" aria-label="Services">
+              <button
+                type="button"
+                onClick={() => setService("orbit")}
+                data-testid="nav-orbit"
+                className={`rounded border px-2 py-0.5 text-xs font-mono transition-colors ${
+                  service === "orbit"
+                    ? "border-brand text-brand"
+                    : "border-line text-dim hover:bg-hover hover:text-ink"
+                }`}
+              >
+                Orbit
+              </button>
+              <button
+                type="button"
+                onClick={() => setService("vault")}
+                data-testid="nav-vault"
+                className={`rounded border px-2 py-0.5 text-xs font-mono transition-colors ${
+                  service === "vault"
+                    ? "border-brand text-brand"
+                    : "border-line text-dim hover:bg-hover hover:text-ink"
+                }`}
+              >
+                Vault
+              </button>
+            </nav>
+          </div>
           <div className="flex flex-wrap items-center gap-3">
-            {capacity && (
+            {service === "orbit" && capacity && (
               <span className="flex items-center gap-3" data-testid="capacity-summary">
                 <Info brief="Resource usage vs the schedulable limits of this machine.">
                   <span className="block w-56 text-xs text-dim">
@@ -137,7 +167,9 @@ function Dashboard() {
           </p>
         )}
 
-        {current ? (
+        {service === "vault" ? (
+          <VaultPanel />
+        ) : current ? (
           <InstanceDetail instance={current} onBack={() => setSelected(null)} />
         ) : (
           <>

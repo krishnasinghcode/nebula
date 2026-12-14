@@ -56,6 +56,16 @@ go test ./...            # unit + integration
 go test ./... -tags=runtime   # real-Docker suite (Phase 1+) — requires Docker running
 ```
 
+## Vault (Object Storage)
+
+Vault lives in `vault/` and uses the same Go stack (`go vet ./...`, `go build ./...`, `go test ./...` inside `vault/`).
+
+```sh
+cd vault
+go run ./cmd/vault serve      # starts HTTP server on 127.0.0.1:9000 (token in ~/.vault/token)
+go run ./cmd/vault version
+```
+
 - All new functionality must ship with appropriate tests (see `AGENTS.md`, section G).
 - Bug fixes must include regression tests.
 - Runtime-tagged tests require a running Docker Engine.

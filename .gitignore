@@ -1,5 +1,13 @@
 node_modules/
 orbit/orbit
 orbit/orbit.exe
-orbit/dashboard/dist/
+dashboard/dist/
 *.test
+
+*.local.md
+vault/vault
+vault/vault.exe
+*.local.html
+nebula/nebula
+nebula/nebula.exe
+.vscode/

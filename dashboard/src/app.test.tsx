@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CreateWizard } from "./components/CreateWizard";
 import type { Instance } from "./api/client";
 import { InstanceTable } from "./components/InstanceTable";
+import { VaultPanel } from "./components/VaultPanel";
 
 const images = [{ id: "ubuntu-24.04", name: "Ubuntu 24.04 LTS", os: "ubuntu", description: "", size_estimate: "" }];
 const types = [{ id: "orbit.micro", vcpu: 1, memory_mb: 1024, description: "1 vCPU / 1 GB" }];
@@ -118,5 +119,64 @@ describe("InstanceTable", () => {
     await userEvent.click(screen.getByTestId("page-next"));
     expect(screen.getByTestId("row-svc-5")).toBeTruthy();
     expect(screen.queryByTestId("row-svc-0")).toBeNull();
+  });
+});
+
+describe("VaultPanel", () => {
+  it("lists buckets, creates a bucket, and renders objects", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      if (url === "/vault/" && (!init?.method || init.method === "GET")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ buckets: [{ name: "media", created_at: "2026-12-14T10:00:00Z" }] }),
+        });
+      }
+      if (url === "/vault/assets" && init?.method === "PUT") {
+        return Promise.resolve({
+          ok: true,
+          status: 201,
+          json: async () => ({ name: "assets", created_at: "2026-12-14T10:01:00Z" }),
+        });
+      }
+      if (url.startsWith("/vault/media?") || url.startsWith("/vault/assets?")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            bucket: "media",
+            max_keys: 1000,
+            is_truncated: false,
+            objects: [
+              {
+                bucket: "media",
+                key: "logo.png",
+                size: 2048,
+                etag: "abcdef1234567890",
+                content_type: "image/png",
+                created_at: "2026-12-14T10:00:00Z",
+                updated_at: "2026-12-14T10:00:00Z",
+              },
+            ],
+          }),
+        });
+      }
+      return Promise.resolve({ ok: false, status: 404, json: async () => ({ error: "not found" }) });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<VaultPanel />);
+
+    await waitFor(() => expect(screen.getByTestId("vault-bucket-row-media")).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId("vault-object-row-logo.png")).toBeTruthy());
+
+    await userEvent.type(screen.getByTestId("vault-bucket-input"), "assets");
+    await userEvent.click(screen.getByTestId("vault-bucket-create"));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/vault/assets",
+        expect.objectContaining({ method: "PUT" }),
+      ),
+    );
   });
 });

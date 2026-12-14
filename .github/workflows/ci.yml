@@ -46,15 +46,45 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: orbit/dashboard
+        working-directory: dashboard
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: orbit/dashboard/package-lock.json
+          cache-dependency-path: dashboard/package-lock.json
       - run: npm ci
       - run: npm run generate:api
       - run: npm run build
       - run: npm test
+
+  vault-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vault
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: vault/go.mod
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go test ./...
+      - run: gofmt -l . | tee /dev/stderr | (! read)
+
+  nebula-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nebula
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: nebula/go.mod
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go test ./...
+      - run: gofmt -l . | tee /dev/stderr | (! read)
